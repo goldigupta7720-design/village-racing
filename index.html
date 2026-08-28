@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1320">
+<link rel="manifest" href="manifest.json">
+<title>Village Racer</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+ margin:0;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:#08111d;
+ font-family:Arial,sans-serif;
+ touch-action:none;
+ user-select:none;
+}
+
+#game{
+ position:relative;
+ width:100vw;
+ height:100vh;
+ overflow:hidden;
+ background:#5ba84f;
+}
+
+#sky{
+ position:absolute;
+ inset:0;
+ background:linear-gradient(
+  #38aee8 0%,
+  #ccefff 42%,
+  #62ad52 42%,
+  #4d9745 100%
+);
+}
+
+#sun{
+ position:absolute;
+ width:75px;
+ height:75px;
+ right:8%;
+ top:7%;
+ border-radius:50%;
+ background:#ffd83d;
+ box-shadow:0 0 35px #ffd83d;
+}
+
+#road{
+ position:absolute;
+ top:0;
+ left:50%;
+ transform:translateX(-50%);
+ width:min(78vw,560px);
+ height:100%;
+ background:#3c3c3c;
+ border-left:10px solid #fff;
+ border-right:10px solid #fff;
+}
+
+.road-line{
+ position:absolute;
+ left:50%;
+ width:10px;
+ height:105px;
+ transform:translateX(-50%);
+ background:#f5d23d;
+}
+
+.rl1{top:-120px}
+.rl2{top:100px}
+.rl3{top:320px}
+.rl4{top:540px}
+.rl5{top:760px}
+.rl6{top:980px}
+
+.side-line{
+ position:absolute;
+ top:0;
+ width:5px;
+ height:100%;
+ background:#e9e9e9;
+ opacity:.7;
+}
+
+.side-left{left:23%}
+.side-right{right:23%}
+
+/* CSS TREES */
+
+.tree{
+ position:absolute;
+ width:80px;
+ height:110px;
+ z-index:8;
+}
+
+.tree .trunk{
+ position:absolute;
+ left:33px;
+ bottom:0;
+ width:15px;
+ height:48px;
+ background:#704522;
+ border-radius:5px;
+}
+
+.tree .leaf1,
+.tree .leaf2,
+.tree .leaf3{
+ position:absolute;
+ left:8px;
+ width:65px;
+ height:65px;
+ border-radius:50%;
+ background:#176b2c;
+}
+
+.tree .leaf1{top:15px}
+.tree .leaf2{top:0;left:25px}
+.tree .leaf3{top:35px;left:0}
+
+/* CSS HOUSE */
+
+.house{
+ position:absolute;
+ width:120px;
+ height:105px;
+ z-index:9;
+}
+
+.house .body{
+ position:absolute;
+ left:10px;
+ bottom:0;
+ width:100px;
+ height:65px;
+ background:#e8c27b;
+ border:4px solid #633b22;
+}
+
+.house .roof{
+ position:absolute;
+ left:0;
+ top:0;
+ width:0;
+ height:0;
+ border-left:60px solid transparent;
+ border-right:60px solid transparent;
+ border-bottom:48px solid #a43c2c;
+}
+
+.house .door{
+ position:absolute;
+ bottom:0;
+ left:48px;
+ width:23px;
+ height:42px;
+ background:#66391f;
+ border:3px solid #422613;
+}
+
+.house .window{
+ position:absolute;
+ bottom:27px;
+ left:18px;
+ width:22px;
+ height:20px;
+ background:#7bd1ef;
+ border:3px solid #53331f;
+}
+
+/* FIELDS */
+
+.field{
+ position:absolute;
+ width:170px;
+ height:100px;
+ z-index:4;
+ border:4px solid #9c7c29;
+ background:repeating-linear-gradient(
+  0deg,
+  #b7ca58 0 9px,
+  #789e3f 9px 18px
+ );
+}
+
+/* PLAYER CAR */
+
+#player{
+ position:absolute;
+ width:82px;
+ height:138px;
+ left:50%;
+ bottom:105px;
+ transform:translateX(-50%);
+ background:linear-gradient(
+  90deg,
+  #8e1111,
+  #e52c2c,
+  #ff5555,
+  #a80f0f
+ );
+ border:5px solid #181818;
+ border-radius:20px;
+ z-index:100;
+ box-shadow:0 9px 20px #111;
+}
+
+#player .window{
+ position:absolute;
+ left:11px;
+ top:14px;
+ width:50px;
+ height:43px;
+ background:linear-gradient(#c8efff,#579fc9);
+ border:4px solid #222;
+ border-radius:10px;
+}
+
+#player .hood{
+ position:absolute;
+ left:10px;
+ right:10px;
+ bottom:11px;
+ height:13px;
+ background:#fff29a;
+ border-radius:5px;
+}
+
+/* TRAFFIC */
+
+.traffic{
+ position:absolute;
+ width:68px;
+ height:116px;
+ border:5px solid #191919;
+ border-radius:16px;
+ z-index:60;
+ box-shadow:0 6px 14px #111;
+}
+
+.traffic:before{
+ content:"";
+ position:absolute;
+ left:9px;
+ top:12px;
+ width:40px;
+ height:36px;
+ background:#9fdcff;
+ border:3px solid #222;
+ border-radius:8px;
+}
+
+.traffic:after{
+ content:"";
+ position:absolute;
+ left:10px;
+ right:10px;
+ bottom:10px;
+ height:12px;
+ background:#222;
+ border-radius:5px;
+}
+
+.t-red{background:#e53935}
+.t-blue{background:#1976d2}
+.t-yellow{background:#fbc02d}
+.t-white{background:#eeeeee}
+.t-green{background:#43a047}
+
+/* COINS */
+
+.coin{
+ position:absolute;
+ z-index:70;
+ width:30px;
+ height:30px;
+ border-radius:50%;
+ background:#ffd43b;
+ border:4px solid #b98200;
+ box-shadow:0 0 12px #ffd43b;
+}
+
+/* TRAFFIC LIGHT */
+
+.traffic-light{
+ position:absolute;
+ top:120px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:20;
+ width:34px;
+ height:92px;
+ background:#222;
+ border:3px solid #111;
+ border-radius:8px;
+}
+
+.light{
+ width:18px;
+ height:18px;
+ margin:6px auto;
+ border-radius:50%;
+ background:#555;
+}
+
+.light.red-on{
+ background:#f33;
+ box-shadow:0 0 12px #f33;
+}
+
+/* UI */
+
+#hud{
+ position:absolute;
+ top:10px;
+ left:10px;
+ right:10px;
+ z-index:200;
+ display:flex;
+ justify-content:space-between;
+ gap:6px;
+}
+
+.hud-box{
+ padding:9px 11px;
+ color:#fff;
+ background:rgba(0,0,0,.78);
+ border-radius:12px;
+ font-weight:bold;
+ font-size:13px;
+}
+
+#game-title{
+ position:absolute;
+ top:57px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:200;
+ color:#ffd83d;
+ background:rgba(0,0,0,.8);
+ padding:8px 14px;
+ border-radius:12px;
+ font-size:14px;
+ font-weight:bold;
+ white-space:nowrap;
+}
+
+#speedometer{
+ position:absolute;
+ right:18px;
+ bottom:150px;
+ width:105px;
+ height:105px;
+ border:5px solid #fff;
+ border-radius:50%;
+ background:rgba(0,0,0,.78);
+ color:#fff;
+ z-index:200;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+}
+
+#speed{
+ font-size:26px;
+ font-weight:bold;
+}
+
+#controls{
+ position:absolute;
+ left:15px;
+ bottom:20px;
+ display:flex;
+ gap:12px;
+ z-index:300;
+}
+
+.control{
+ width:105px;
+ height:90px;
+ border:4px solid #fff;
+ border-radius:24px;
+ background:rgba(0,0,0,.82);
+ color:#fff;
+ font-size:30px;
+ font-weight:bold;
+ box-shadow:0 5px 12px #111;
+}
+
+.control:active{
+ transform:scale(.91);
+}
+
+#nitro{
+ position:absolute;
+ right:18px;
+ bottom:20px;
+ width:92px;
+ height:82px;
+ border:4px solid #fff;
+ border-radius:22px;
+ background:#ef6c00;
+ color:#fff;
+ font-weight:bold;
+ z-index:300;
+}
+
+#horn{
+ position:absolute;
+ right:120px;
+ bottom:30px;
+ width:60px;
+ height:60px;
+ border:3px solid #fff;
+ border-radius:50%;
+ background:#222;
+ color:#fff;
+ font-weight:bold;
+ z-index:300;
+}
+
+#pause{
+ position:absolute;
+ right:10px;
+ top:58px;
+ width:45px;
+ height:45px;
+ border:3px solid #fff;
+ border-radius:50%;
+ background:#222;
+ color:#fff;
+ z-index:300;
+}
+
+/* SCREENS */
+
+.screen{
+ position:absolute;
+ inset:0;
+ z-index:600;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:rgba(0,0,0,.9);
+ color:#fff;
+ text-align:center;
+}
+
+.panel{
+ width:90%;
+ max-width:410px;
+ padding:28px;
+ border-radius:24px;
+ background:#1c2633;
+ box-shadow:0 0 35px #000;
+}
+
+.panel h1{
+ margin-top:0;
+ color:#ffd83d;
+}
+
+.start-btn{
+ border:0;
+ padding:15px 28px;
+ border-radius:14px;
+ background:#e53935;
+ color:#fff;
+ font-size:19px;
+ font-weight:bold;
+}
+
+#gameover,
+#win,
+#paused{
+ display:none;
+}
+
+@media(max-width:600px){
+
+ #road{
+  width:78vw;
+ }
+
+ .tree{
+  transform:scale(.85);
+ }
+
+ .house{
+  transform:scale(.82);
+ }
+
+ .control{
+  width:96px;
+  height:84px;
+  font-size:27px;
+ }
+
+ #nitro{
+  width:82px;
+  height:75px;
+ }
+
+ #speedometer{
+  width:88px;
+  height:88px;
+  bottom:120px;
+ }
+
+ #speed{
+  font-size:21px;
+ }
+
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="sky"></div>
+<div id="sun"></div>
+
+<div id="road">
+ <div class="side-line side-left"></div>
+ <div class="side-line side-right"></div>
+
+ <div class="road-line rl1"></div>
+ <div class="road-line rl2"></div>
+ <div class="road-line rl3"></div>
+ <div class="road-line rl4"></div>
+ <div class="road-line rl5"></div>
+ <div class="road-line rl6"></div>
+</div>
+
+<!-- TREES -->
+
+<div class="tree" style="left:1%;top:10%">
+ <div class="leaf1"></div>
+ <div class="leaf2"></div>
+ <div class="leaf3"></div>
+ <div class="trunk"></div>
+</div>
+
+<div class="tree" style="left:9%;top:48%">
+ <div class="leaf1"></div>
+ <div class="leaf2"></div>
+ <div class="leaf3"></div>
+ <div class="trunk"></div>
+</div>
+
+<div class="tree" style="left:1%;top:78%">
+ <div class="leaf1"></div>
+ <div class="leaf2"></div>
+ <div class="leaf3"></div>
+ <div class="trunk"></div>
+</div>
+
+<div class="tree" style="right:1%;top:9%">
+ <div class="leaf1"></div>
+ <div class="leaf2"></div>
+ <div class="leaf3"></div>
+ <div class="trunk"></div>
+</div>
+
+<div class="tree" style="right:9%;top:52%">
+ <div class="leaf1"></div>
+ <div class="leaf2"></div>
+ <div class="leaf3"></div>
+ <div class="trunk"></div>
+</div>
+
+<div class="tree" style="right:1%;top:80%">
+ <div class="leaf1"></div>
+ <div class="leaf2"></div>
+ <div class="leaf3"></div>
+ <div class="trunk"></div>
+</div>
+
+<!-- HOUSES -->
+
+<div class="house" style="left:2%;top:25%">
+ <div class="roof"></div>
+ <div class="body"></div>
+ <div class="door"></div>
+ <div class="window"></div>
+</div>
+
+<div class="house" style="left:3%;top:65%">
+ <div class="roof"></div>
+ <div class="body"></div>
+ <div class="door"></div>
+ <div class="window"></div>
+</div>
+
+<div class="house" style="right:2%;top:28%">
+ <div class="roof"></div>
+ <div class="body"></div>
+ <div class="door"></div>
+ <div class="window"></div>
+</div>
+
+<div class="house" style="right:3%;top:68%">
+ <div class="roof"></div>
+ <div class="body"></div>
+ <div class="door"></div>
+ <div class="window"></div>
+</div>
+
+<!-- FIELDS -->
+
+<div class="field" style="left:1%;top:43%"></div>
+<div class="field" style="right:1%;top:19%"></div>
+
+<!-- TRAFFIC LIGHT -->
+
+<div class="traffic-light">
+ <div class="light red-on"></div>
+ <div class="light"></div>
+ <div class="light"></div>
+</div>
+
+<!-- TRAFFIC -->
+
+<div class="traffic t-red" id="t1" style="left:43%;top:-160px"></div>
+<div class="traffic t-blue" id="t2" style="left:55%;top:-480px"></div>
+<div class="traffic t-yellow" id="t3" style="left:47%;top:-800px"></div>
+<div class="traffic t-white" id="t4" style="left:58%;top:-1120px"></div>
+<div class="traffic t-green" id="t5" style="left:42%;top:-1440px"></div>
+
+<!-- COINS -->
+
+<div class="coin" id="c1" style="left:44%;top:-280px"></div>
+<div class="coin" id="c2" style="left:53%;top:-580px"></div>
+<div class="coin" id="c3" style="left:47%;top:-880px"></div>
+<div class="coin" id="c4" style="left:56%;top:-1180px"></div>
+<div class="coin" id="c5" style="left:43%;top:-1480px"></div>
+
+<!-- PLAYER -->
+
+<div id="player">
+ <div class="window"></div>
+ <div class="hood"></div>
+</div>
+
+<!-- HUD -->
+
+<div id="hud">
+
+ <div class="hud-box">
+ SCORE: <span id="score">0</span>
+ </div>
+
+ <div class="hud-box">
+ COINS: <span id="coins">0</span>
+ </div>
+
+ <div class="hud-box">
+ LIVES: <span id="lives">3</span>
+ </div>
+
+</div>
+
+<div id="game-title">
+ VILLAGE RACER
+</div>
+
+<button id="pause">II</button>
+
+<div id="speedometer">
+ <div id="speed">60</div>
+ <small>KM/H</small>
+</div>
+
+<!-- CONTROLS -->
+
+<div id="controls">
+
+ <button class="control" id="left">
+ &lt;
+ </button>
+
+ <button class="control" id="right">
+ &gt;
+ </button>
+
+</div>
+
+<button id="horn">HORN</button>
+<button id="nitro">NITRO</button>
+
+<!-- START -->
+
+<div class="screen" id="startScreen">
+
+ <div class="panel">
+
+  <h1>VILLAGE RACER</h1>
+
+  <p>
+   Drive through the village,
+   avoid traffic and collect coins.
+  </p>
+
+  <p>
+   Use the large left and right buttons.
+  </p>
+
+  <button class="start-btn" id="start">
+   START RACE
+  </button>
+
+ </div>
+
+</div>
+
+<!-- GAME OVER -->
+
+<div class="screen" id="gameover">
+
+ <div class="panel">
+
+  <h1>GAME OVER</h1>
+
+  <p>
+   SCORE:
+   <span id="finalScore">0</span>
+  </p>
+
+  <button class="start-btn"
+   onclick="location.reload()">
+   PLAY AGAIN
+  </button>
+
+ </div>
+
+</div>
+
+<!-- WIN -->
+
+<div class="screen" id="win">
+
+ <div class="panel">
+
+  <h1>YOU WIN</h1>
+
+  <p>
+   SCORE:
+   <span id="winScore">0</span>
+  </p>
+
+  <button class="start-btn"
+   onclick="location.reload()">
+   PLAY AGAIN
+  </button>
+
+ </div>
+
+</div>
+
+<!-- PAUSE -->
+
+<div class="screen" id="paused">
+
+ <div class="panel">
+
+  <h1>PAUSED</h1>
+
+  <button class="start-btn" id="resume">
+   RESUME
+  </button>
+
+ </div>
+
+</div>
+
+</div>
+
+<script>
+
+let running=false;
+let paused=false;
+
+let playerX=50;
+
+let score=0;
+let coins=0;
+let lives=3;
+
+let left=false;
+let right=false;
+let nitro=false;
+
+const player=
+document.getElementById("player");
+
+const traffic=[
+ document.getElementById("t1"),
+ document.getElementById("t2"),
+ document.getElementById("t3"),
+ document.getElementById("t4"),
+ document.getElementById("t5")
+];
+
+const coinList=[
+ document.getElementById("c1"),
+ document.getElementById("c2"),
+ document.getElementById("c3"),
+ document.getElementById("c4"),
+ document.getElementById("c5")
+];
+
+let trafficY=[
+ -160,-480,-800,-1120,-1440
+];
+
+let coinY=[
+ -280,-580,-880,-1180,-1480
+];
+
+/* START */
+
+document.getElementById("start").onclick=function(){
+
+ document.getElementById("startScreen")
+ .style.display="none";
+
+ running=true;
+
+ requestAnimationFrame(gameLoop);
+
+};
+
+/* BUTTONS */
+
+function setupControl(id,type){
+
+ const b=document.getElementById(id);
+
+ b.addEventListener(
+  "touchstart",
+  function(e){
+
+   e.preventDefault();
+
+   if(type==="left") left=true;
+   if(type==="right") right=true;
+
+  },
+  {passive:false}
+ );
+
+ b.addEventListener(
+  "touchend",
+  function(e){
+
+   e.preventDefault();
+
+   if(type==="left") left=false;
+   if(type==="right") right=false;
+
+  },
+  {passive:false}
+ );
+
+ b.addEventListener("mousedown",function(){
+
+  if(type==="left") left=true;
+  if(type==="right") right=true;
+
+ });
+
+ b.addEventListener("mouseup",function(){
+
+  if(type==="left") left=false;
+  if(type==="right") right=false;
+
+ });
+
+ b.addEventListener("mouseleave",function(){
+
+  if(type==="left") left=false;
+  if(type==="right") right=false;
+
+ });
+
+}
+
+setupControl("left","left");
+setupControl("right","right");
+
+/* KEYBOARD */
+
+document.addEventListener("keydown",function(e){
+
+ if(e.key==="ArrowLeft") left=true;
+ if(e.key==="ArrowRight") right=true;
+ if(e.code==="Space") nitro=true;
+
+});
+
+document.addEventListener("keyup",function(e){
+
+ if(e.key==="ArrowLeft") left=false;
+ if(e.key==="ArrowRight") right=false;
+ if(e.code==="Space") nitro=false;
+
+});
+
+/* NITRO */
+
+const nitroBtn=
+document.getElementById("nitro");
+
+nitroBtn.addEventListener(
+ "touchstart",
+ function(e){
+
+  e.preventDefault();
+  nitro=true;
+
+ },
+ {passive:false}
+);
+
+nitroBtn.addEventListener(
+ "touchend",
+ function(e){
+
+  e.preventDefault();
+  nitro=false;
+
+ },
+ {passive:false}
+);
+
+nitroBtn.addEventListener(
+ "mousedown",
+ function(){
+  nitro=true;
+ }
+);
+
+nitroBtn.addEventListener(
+ "mouseup",
+ function(){
+  nitro=false;
+ }
+);
+
+/* PAUSE */
+
+document.getElementById("pause")
+.onclick=function(){
+
+ if(!running)return;
+
+ paused=true;
+
+ document.getElementById("paused")
+ .style.display="flex";
+
+};
+
+document.getElementById("resume")
+.onclick=function(){
+
+ paused=false;
+
+ document.getElementById("paused")
+ .style.display="none";
+
+ requestAnimationFrame(gameLoop);
+
+};
+
+/* HORN */
+
+document.getElementById("horn")
+.onclick=function(){
+
+ try{
+
+  const AC=
+   window.AudioContext ||
+   window.webkitAudioContext;
+
+  const audio=new AC();
+
+  const osc=
+   audio.createOscillator();
+
+  osc.frequency.value=430;
+
+  osc.connect(audio.destination);
+
+  osc.start();
+
+  setTimeout(function(){
+   osc.stop();
+  },180);
+
+ }catch(e){}
+
+};
+
+/* PLAYER */
+
+function movePlayer(){
+
+ if(left) playerX-=0.85;
+ if(right) playerX+=0.85;
+
+ if(playerX<40)playerX=40;
+ if(playerX>60)playerX=60;
+
+ player.style.left=
+  playerX+"%";
+
+}
+
+/* TRAFFIC */
+
+function moveTraffic(){
+
+ const speed=
+  nitro?9:5;
+
+ for(
+  let i=0;
+  i<traffic.length;
+  i++
+ ){
+
+  trafficY[i]+=speed;
+
+  if(
+   trafficY[i]>
+   window.innerHeight+150
+  ){
+
+   trafficY[i]=
+    -300-
+    Math.random()*650;
+
+   const lanes=[
+    42,46,50,54,58
+   ];
+
+   traffic[i].style.left=
+    lanes[
+     Math.floor(
+      Math.random()*lanes.length
+     )
+    ]+"%";
+
+   score+=10;
+
+  }
+
+  traffic[i].style.top=
+   trafficY[i]+"px";
+
+ }
+
+}
+
+/* COINS */
+
+function moveCoins(){
+
+ const speed=
+  nitro?9:5;
+
+ for(
+  let i=0;
+  i<coinList.length;
+  i++
+ ){
+
+  coinY[i]+=speed;
+
+  if(
+   coinY[i]>
+   window.innerHeight+100
+  ){
+
+   coinY[i]=
+    -350-
+    Math.random()*650;
+
+   const lanes=[
+    43,47,51,55,58
+   ];
+
+   coinList[i].style.left=
+    lanes[
+     Math.floor(
+      Math.random()*lanes.length
+     )
+    ]+"%";
+
+  }
+
+  coinList[i].style.top=
+   coinY[i]+"px";
+
+ }
+
+}
+
+/* COLLISION */
+
+function collision(){
+
+ const p=
+  player.getBoundingClientRect();
+
+ for(
+  let i=0;
+  i<traffic.length;
+  i++
+ ){
+
+  const t=
+   traffic[i].getBoundingClientRect();
+
+  if(
+   p.left<t.right &&
+   p.right>t.left &&
+   p.top<t.bottom &&
+   p.bottom>t.top
+  ){
+
+   trafficY[i]=-700;
+
+   lives--;
+
+   document.getElementById("lives")
+   .textContent=lives;
+
+   player.style.transform=
+    "translateX(-50%) rotate(8deg)";
+
+   setTimeout(function(){
+
+    player.style.transform=
+     "translateX(-50%)";
+
+   },180);
+
+   if(lives<=0){
+    gameOver();
+   }
+
+  }
+
+ }
+
+}
+
+/* COINS */
+
+function collectCoins(){
+
+ const p=
+  player.getBoundingClientRect();
+
+ for(
+  let i=0;
+  i<coinList.length;
+  i++
+ ){
+
+  const c=
+   coinList[i].getBoundingClientRect();
+
+  if(
+   p.left<c.right &&
+   p.right>c.left &&
+   p.top<c.bottom &&
+   p.bottom>c.top
+  ){
+
+   coinY[i]=-700;
+
+   coins++;
+   score+=50;
+
+   document.getElementById("coins")
+   .textContent=coins;
+
+  }
+
+ }
+
+}
+
+/* SCORE */
+
+function updateScore(){
+
+ score+=
+  nitro?0.15:0.08;
+
+ document.getElementById("score")
+ .textContent=Math.floor(score);
+
+ document.getElementById("speed")
+ .textContent=nitro?"140":"60";
+
+ if(score>=1000)
+  winGame();
+
+}
+
+/* GAME OVER */
+
+function gameOver(){
+
+ running=false;
+
+ document.getElementById("finalScore")
+ .textContent=Math.floor(score);
+
+ document.getElementById("gameover")
+ .style.display="flex";
+
+}
+
+/* WIN */
+
+function winGame(){
+
+ running=false;
+
+ document.getElementById("winScore")
+ .textContent=Math.floor(score);
+
+ document.getElementById("win")
+ .style.display="flex";
+
+}
+
+/* LOOP */
+
+function gameLoop(){
+
+ if(!running || paused)
+  return;
+
+ movePlayer();
+ moveTraffic();
+ moveCoins();
+ collision();
+ collectCoins();
+ updateScore();
+
+ requestAnimationFrame(gameLoop);
+
+}
+
+</script>
+
+<script>
+if("serviceWorker" in navigator){
+ window.addEventListener("load",function(){
+  navigator.serviceWorker.register("service-worker.js")
+  .catch(function(){});
+ });
+}
+</script>
+
+</body>
+</html>

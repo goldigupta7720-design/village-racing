@@ -1,0 +1,10 @@
+{
+  "name": "Village Racer",
+  "short_name": "Village Racer",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08111d",
+  "theme_color": "#0b1320",
+  "orientation": "landscape",
+  "description": "Village road racing game"
+}
