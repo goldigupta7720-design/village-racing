@@ -2,523 +2,662 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0b1320">
+
+<meta name="viewport"
+      content="width=device-width,
+      initial-scale=1,
+      maximum-scale=1,
+      user-scalable=no,
+      viewport-fit=cover">
+
+<meta name="theme-color" content="#07111d">
+
 <link rel="manifest" href="manifest.json">
+
 <title>Village Racer</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
 
 html,body{
- margin:0;
- width:100%;
- height:100%;
- overflow:hidden;
- background:#08111d;
- font-family:Arial,sans-serif;
- touch-action:none;
- user-select:none;
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#07111d;
+    font-family:Arial,sans-serif;
+    touch-action:none;
+    user-select:none;
 }
+
+/* =========================
+   GAME
+========================= */
 
 #game{
- position:relative;
- width:100vw;
- height:100vh;
- overflow:hidden;
- background:#5ba84f;
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    background:#65ad54;
 }
 
+/* SKY */
+
 #sky{
- position:absolute;
- inset:0;
- background:linear-gradient(
-  #38aee8 0%,
-  #ccefff 42%,
-  #62ad52 42%,
-  #4d9745 100%
-);
+    position:absolute;
+    inset:0;
+    background:
+    linear-gradient(
+        to bottom,
+        #35afe8 0%,
+        #c8efff 39%,
+        #66b653 39%,
+        #4c9b43 100%
+    );
 }
 
 #sun{
- position:absolute;
- width:75px;
- height:75px;
- right:8%;
- top:7%;
- border-radius:50%;
- background:#ffd83d;
- box-shadow:0 0 35px #ffd83d;
+    position:absolute;
+    width:clamp(45px,8vw,80px);
+    height:clamp(45px,8vw,80px);
+    right:7%;
+    top:7%;
+    border-radius:50%;
+    background:#ffd83d;
+    box-shadow:0 0 35px #ffd83d;
 }
 
+/* =========================
+   ROAD
+========================= */
+
 #road{
- position:absolute;
- top:0;
- left:50%;
- transform:translateX(-50%);
- width:min(78vw,560px);
- height:100%;
- background:#3c3c3c;
- border-left:10px solid #fff;
- border-right:10px solid #fff;
+    position:absolute;
+    top:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:min(64vw,520px);
+    height:100%;
+    background:#3b3b3b;
+    border-left:7px solid #eee;
+    border-right:7px solid #eee;
 }
 
 .road-line{
- position:absolute;
- left:50%;
- width:10px;
- height:105px;
- transform:translateX(-50%);
- background:#f5d23d;
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    width:8px;
+    height:90px;
+    border-radius:5px;
+    background:#ffd63d;
 }
 
-.rl1{top:-120px}
-.rl2{top:100px}
-.rl3{top:320px}
-.rl4{top:540px}
-.rl5{top:760px}
-.rl6{top:980px}
+.r1{top:-110px}
+.r2{top:90px}
+.r3{top:290px}
+.r4{top:490px}
+.r5{top:690px}
+.r6{top:890px}
 
-.side-line{
- position:absolute;
- top:0;
- width:5px;
- height:100%;
- background:#e9e9e9;
- opacity:.7;
-}
-
-.side-left{left:23%}
-.side-right{right:23%}
-
-/* CSS TREES */
+/* =========================
+   TREES
+========================= */
 
 .tree{
- position:absolute;
- width:80px;
- height:110px;
- z-index:8;
+    position:absolute;
+    width:70px;
+    height:95px;
+    z-index:8;
 }
 
-.tree .trunk{
- position:absolute;
- left:33px;
- bottom:0;
- width:15px;
- height:48px;
- background:#704522;
- border-radius:5px;
+.trunk{
+    position:absolute;
+    width:12px;
+    height:42px;
+    left:29px;
+    bottom:0;
+    background:#704522;
+    border-radius:5px;
 }
 
-.tree .leaf1,
-.tree .leaf2,
-.tree .leaf3{
- position:absolute;
- left:8px;
- width:65px;
- height:65px;
- border-radius:50%;
- background:#176b2c;
+.leaf{
+    position:absolute;
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    background:#146b2a;
 }
 
-.tree .leaf1{top:15px}
-.tree .leaf2{top:0;left:25px}
-.tree .leaf3{top:35px;left:0}
+.l1{left:5px;top:28px}
+.l2{left:22px;top:8px}
+.l3{left:0;top:48px}
 
-/* CSS HOUSE */
+.tree.small{
+    transform:scale(.78);
+}
+
+/* =========================
+   HOUSES
+========================= */
 
 .house{
- position:absolute;
- width:120px;
- height:105px;
- z-index:9;
+    position:absolute;
+    width:100px;
+    height:85px;
+    z-index:9;
 }
 
-.house .body{
- position:absolute;
- left:10px;
- bottom:0;
- width:100px;
- height:65px;
- background:#e8c27b;
- border:4px solid #633b22;
+.house-body{
+    position:absolute;
+    left:8px;
+    bottom:0;
+    width:84px;
+    height:55px;
+    background:#e5bd78;
+    border:3px solid #5c371e;
 }
 
-.house .roof{
- position:absolute;
- left:0;
- top:0;
- width:0;
- height:0;
- border-left:60px solid transparent;
- border-right:60px solid transparent;
- border-bottom:48px solid #a43c2c;
+.roof{
+    position:absolute;
+    left:0;
+    top:0;
+    width:0;
+    height:0;
+    border-left:50px solid transparent;
+    border-right:50px solid transparent;
+    border-bottom:38px solid #9f372b;
 }
 
-.house .door{
- position:absolute;
- bottom:0;
- left:48px;
- width:23px;
- height:42px;
- background:#66391f;
- border:3px solid #422613;
+.door{
+    position:absolute;
+    left:39px;
+    bottom:0;
+    width:20px;
+    height:35px;
+    background:#62381f;
+    border:2px solid #412513;
 }
 
-.house .window{
- position:absolute;
- bottom:27px;
- left:18px;
- width:22px;
- height:20px;
- background:#7bd1ef;
- border:3px solid #53331f;
+.window{
+    position:absolute;
+    left:15px;
+    bottom:24px;
+    width:20px;
+    height:18px;
+    background:#7bd2ee;
+    border:2px solid #51311d;
 }
 
-/* FIELDS */
-
-.field{
- position:absolute;
- width:170px;
- height:100px;
- z-index:4;
- border:4px solid #9c7c29;
- background:repeating-linear-gradient(
-  0deg,
-  #b7ca58 0 9px,
-  #789e3f 9px 18px
- );
-}
-
-/* PLAYER CAR */
+/* =========================
+   PLAYER
+========================= */
 
 #player{
- position:absolute;
- width:82px;
- height:138px;
- left:50%;
- bottom:105px;
- transform:translateX(-50%);
- background:linear-gradient(
-  90deg,
-  #8e1111,
-  #e52c2c,
-  #ff5555,
-  #a80f0f
- );
- border:5px solid #181818;
- border-radius:20px;
- z-index:100;
- box-shadow:0 9px 20px #111;
+    position:absolute;
+    width:clamp(56px,9vw,78px);
+    height:clamp(100px,17vw,130px);
+    left:50%;
+    bottom:96px;
+    transform:translateX(-50%);
+    z-index:100;
+
+    background:
+    linear-gradient(
+        90deg,
+        #8c1010,
+        #e52c2c,
+        #ff5151,
+        #970e0e
+    );
+
+    border:4px solid #161616;
+    border-radius:17px;
+
+    box-shadow:
+    0 7px 16px rgba(0,0,0,.7);
 }
 
-#player .window{
- position:absolute;
- left:11px;
- top:14px;
- width:50px;
- height:43px;
- background:linear-gradient(#c8efff,#579fc9);
- border:4px solid #222;
- border-radius:10px;
+.car-window{
+    position:absolute;
+    left:12%;
+    top:11%;
+    width:76%;
+    height:30%;
+    background:
+    linear-gradient(#c9efff,#5da8d0);
+    border:3px solid #222;
+    border-radius:9px;
 }
 
-#player .hood{
- position:absolute;
- left:10px;
- right:10px;
- bottom:11px;
- height:13px;
- background:#fff29a;
- border-radius:5px;
+.car-light{
+    position:absolute;
+    bottom:9%;
+    left:12%;
+    right:12%;
+    height:9%;
+    background:#fff29a;
+    border-radius:5px;
 }
 
-/* TRAFFIC */
+/* =========================
+   TRAFFIC
+========================= */
 
 .traffic{
- position:absolute;
- width:68px;
- height:116px;
- border:5px solid #191919;
- border-radius:16px;
- z-index:60;
- box-shadow:0 6px 14px #111;
+    position:absolute;
+    width:clamp(48px,7vw,65px);
+    height:clamp(82px,13vw,108px);
+    border:4px solid #171717;
+    border-radius:14px;
+    z-index:70;
+    box-shadow:0 6px 12px rgba(0,0,0,.7);
 }
 
-.traffic:before{
- content:"";
- position:absolute;
- left:9px;
- top:12px;
- width:40px;
- height:36px;
- background:#9fdcff;
- border:3px solid #222;
- border-radius:8px;
+.traffic::before{
+    content:"";
+    position:absolute;
+    left:13%;
+    top:10%;
+    width:74%;
+    height:30%;
+    background:#a8ddf5;
+    border:3px solid #222;
+    border-radius:7px;
 }
 
-.traffic:after{
- content:"";
- position:absolute;
- left:10px;
- right:10px;
- bottom:10px;
- height:12px;
- background:#222;
- border-radius:5px;
+.traffic::after{
+    content:"";
+    position:absolute;
+    left:14%;
+    right:14%;
+    bottom:9%;
+    height:10%;
+    background:#222;
+    border-radius:4px;
 }
 
-.t-red{background:#e53935}
-.t-blue{background:#1976d2}
-.t-yellow{background:#fbc02d}
-.t-white{background:#eeeeee}
-.t-green{background:#43a047}
+.red{background:#e53935}
+.blue{background:#1976d2}
+.yellow{background:#f5c400}
+.green{background:#43a047}
+.white{background:#eee}
 
-/* COINS */
+/* =========================
+   COINS
+========================= */
 
 .coin{
- position:absolute;
- z-index:70;
- width:30px;
- height:30px;
- border-radius:50%;
- background:#ffd43b;
- border:4px solid #b98200;
- box-shadow:0 0 12px #ffd43b;
+    position:absolute;
+    width:25px;
+    height:25px;
+    border-radius:50%;
+    background:#ffd83d;
+    border:3px solid #b68100;
+    box-shadow:0 0 10px #ffd83d;
+    z-index:75;
 }
 
-/* TRAFFIC LIGHT */
-
-.traffic-light{
- position:absolute;
- top:120px;
- left:50%;
- transform:translateX(-50%);
- z-index:20;
- width:34px;
- height:92px;
- background:#222;
- border:3px solid #111;
- border-radius:8px;
-}
-
-.light{
- width:18px;
- height:18px;
- margin:6px auto;
- border-radius:50%;
- background:#555;
-}
-
-.light.red-on{
- background:#f33;
- box-shadow:0 0 12px #f33;
-}
-
-/* UI */
+/* =========================
+   HUD
+========================= */
 
 #hud{
- position:absolute;
- top:10px;
- left:10px;
- right:10px;
- z-index:200;
- display:flex;
- justify-content:space-between;
- gap:6px;
+    position:absolute;
+    top:7px;
+    left:8px;
+    right:8px;
+    z-index:200;
+
+    display:flex;
+    justify-content:space-between;
+    gap:5px;
 }
 
-.hud-box{
- padding:9px 11px;
- color:#fff;
- background:rgba(0,0,0,.78);
- border-radius:12px;
- font-weight:bold;
- font-size:13px;
+.hud{
+    color:#fff;
+    background:rgba(0,0,0,.75);
+    padding:7px 9px;
+    border-radius:9px;
+    font-size:11px;
+    font-weight:bold;
 }
 
-#game-title{
- position:absolute;
- top:57px;
- left:50%;
- transform:translateX(-50%);
- z-index:200;
- color:#ffd83d;
- background:rgba(0,0,0,.8);
- padding:8px 14px;
- border-radius:12px;
- font-size:14px;
- font-weight:bold;
- white-space:nowrap;
+/* =========================
+   TITLE
+========================= */
+
+#title{
+    position:absolute;
+    top:45px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:200;
+
+    color:#ffd83d;
+    background:rgba(0,0,0,.72);
+
+    padding:6px 10px;
+    border-radius:9px;
+
+    font-size:11px;
+    font-weight:bold;
+
+    white-space:nowrap;
 }
+
+/* =========================
+   SPEED
+========================= */
 
 #speedometer{
- position:absolute;
- right:18px;
- bottom:150px;
- width:105px;
- height:105px;
- border:5px solid #fff;
- border-radius:50%;
- background:rgba(0,0,0,.78);
- color:#fff;
- z-index:200;
- display:flex;
- align-items:center;
- justify-content:center;
- flex-direction:column;
+    position:absolute;
+    right:10px;
+    bottom:105px;
+
+    width:72px;
+    height:72px;
+
+    border:3px solid #fff;
+    border-radius:50%;
+
+    background:rgba(0,0,0,.75);
+    color:#fff;
+
+    z-index:200;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
 }
 
 #speed{
- font-size:26px;
- font-weight:bold;
+    font-size:18px;
+    font-weight:bold;
 }
 
+#speedometer small{
+    font-size:8px;
+}
+
+/* =========================
+   CONTROLS
+========================= */
+
 #controls{
- position:absolute;
- left:15px;
- bottom:20px;
- display:flex;
- gap:12px;
- z-index:300;
+    position:absolute;
+    left:10px;
+    bottom:10px;
+    z-index:300;
+
+    display:flex;
+    gap:8px;
 }
 
 .control{
- width:105px;
- height:90px;
- border:4px solid #fff;
- border-radius:24px;
- background:rgba(0,0,0,.82);
- color:#fff;
- font-size:30px;
- font-weight:bold;
- box-shadow:0 5px 12px #111;
+    width:78px;
+    height:66px;
+
+    border:3px solid #fff;
+    border-radius:18px;
+
+    background:rgba(0,0,0,.82);
+    color:#fff;
+
+    font-size:31px;
+    font-weight:bold;
+
+    box-shadow:
+    0 4px 10px rgba(0,0,0,.7);
 }
 
 .control:active{
- transform:scale(.91);
+    transform:scale(.91);
 }
+
+/* =========================
+   NITRO
+========================= */
 
 #nitro{
- position:absolute;
- right:18px;
- bottom:20px;
- width:92px;
- height:82px;
- border:4px solid #fff;
- border-radius:22px;
- background:#ef6c00;
- color:#fff;
- font-weight:bold;
- z-index:300;
+    position:absolute;
+    right:10px;
+    bottom:10px;
+
+    width:72px;
+    height:62px;
+
+    border:3px solid #fff;
+    border-radius:17px;
+
+    background:#e96b00;
+    color:#fff;
+
+    font-size:11px;
+    font-weight:bold;
+
+    z-index:300;
 }
+
+#nitro:active{
+    transform:scale(.91);
+}
+
+/* =========================
+   HORN
+========================= */
 
 #horn{
- position:absolute;
- right:120px;
- bottom:30px;
- width:60px;
- height:60px;
- border:3px solid #fff;
- border-radius:50%;
- background:#222;
- color:#fff;
- font-weight:bold;
- z-index:300;
+    position:absolute;
+    right:92px;
+    bottom:14px;
+
+    width:48px;
+    height:48px;
+
+    border:3px solid #fff;
+    border-radius:50%;
+
+    background:#252525;
+    color:#fff;
+
+    font-size:9px;
+    font-weight:bold;
+
+    z-index:300;
 }
+
+/* =========================
+   PAUSE
+========================= */
 
 #pause{
- position:absolute;
- right:10px;
- top:58px;
- width:45px;
- height:45px;
- border:3px solid #fff;
- border-radius:50%;
- background:#222;
- color:#fff;
- z-index:300;
+    position:absolute;
+    top:43px;
+    right:8px;
+
+    width:36px;
+    height:36px;
+
+    border:2px solid #fff;
+    border-radius:50%;
+
+    background:#222;
+    color:#fff;
+
+    z-index:300;
 }
 
-/* SCREENS */
+/* =========================
+   PORTRAIT SCREEN
+========================= */
+
+#rotate{
+    display:none;
+
+    position:fixed;
+    inset:0;
+
+    z-index:1000;
+
+    background:#07111d;
+    color:#fff;
+
+    align-items:center;
+    justify-content:center;
+
+    text-align:center;
+}
+
+.rotate-box{
+    width:85%;
+    max-width:350px;
+}
+
+.rotate-icon{
+    font-size:65px;
+    margin-bottom:20px;
+}
+
+.rotate-box h1{
+    color:#ffd83d;
+    font-size:24px;
+}
+
+.rotate-box p{
+    font-size:15px;
+    line-height:1.5;
+}
+
+/* =========================
+   START / GAME OVER
+========================= */
 
 .screen{
- position:absolute;
- inset:0;
- z-index:600;
- display:flex;
- align-items:center;
- justify-content:center;
- background:rgba(0,0,0,.9);
- color:#fff;
- text-align:center;
+    position:fixed;
+    inset:0;
+
+    z-index:800;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:rgba(0,0,0,.88);
+
+    color:#fff;
+    text-align:center;
 }
 
 .panel{
- width:90%;
- max-width:410px;
- padding:28px;
- border-radius:24px;
- background:#1c2633;
- box-shadow:0 0 35px #000;
+    width:88%;
+    max-width:390px;
+
+    padding:25px;
+
+    border-radius:22px;
+
+    background:#172231;
+
+    box-shadow:
+    0 0 35px rgba(0,0,0,.9);
 }
 
 .panel h1{
- margin-top:0;
- color:#ffd83d;
+    margin-top:0;
+    color:#ffd83d;
 }
 
-.start-btn{
- border:0;
- padding:15px 28px;
- border-radius:14px;
- background:#e53935;
- color:#fff;
- font-size:19px;
- font-weight:bold;
+.start{
+    border:0;
+    padding:14px 25px;
+
+    border-radius:13px;
+
+    background:#e53935;
+    color:#fff;
+
+    font-size:18px;
+    font-weight:bold;
 }
 
 #gameover,
 #win,
 #paused{
- display:none;
+    display:none;
 }
 
-@media(max-width:600px){
+/* =========================
+   LANDSCAPE MOBILE
+========================= */
 
- #road{
-  width:78vw;
- }
+@media (orientation:landscape) and (max-height:500px){
 
- .tree{
-  transform:scale(.85);
- }
+    #road{
+        width:58vw;
+        max-width:500px;
+    }
 
- .house{
-  transform:scale(.82);
- }
+    #player{
+        bottom:80px;
+    }
 
- .control{
-  width:96px;
-  height:84px;
-  font-size:27px;
- }
+    #speedometer{
+        bottom:82px;
+        width:62px;
+        height:62px;
+    }
 
- #nitro{
-  width:82px;
-  height:75px;
- }
+    #controls{
+        bottom:8px;
+    }
 
- #speedometer{
-  width:88px;
-  height:88px;
-  bottom:120px;
- }
+    .control{
+        width:70px;
+        height:58px;
+        font-size:27px;
+    }
 
- #speed{
-  font-size:21px;
- }
+    #nitro{
+        bottom:8px;
+        height:55px;
+        width:68px;
+    }
 
+    #horn{
+        bottom:12px;
+        right:86px;
+        width:43px;
+        height:43px;
+    }
+
+    #title{
+        top:39px;
+    }
+
+    #pause{
+        top:40px;
+    }
+}
+
+/* =========================
+   PORTRAIT
+========================= */
+
+@media (orientation:portrait){
+
+    #rotate{
+        display:flex;
+    }
+
+    #game{
+        filter:blur(2px);
+    }
 }
 </style>
 </head>
@@ -531,195 +670,169 @@ html,body{
 <div id="sun"></div>
 
 <div id="road">
- <div class="side-line side-left"></div>
- <div class="side-line side-right"></div>
 
- <div class="road-line rl1"></div>
- <div class="road-line rl2"></div>
- <div class="road-line rl3"></div>
- <div class="road-line rl4"></div>
- <div class="road-line rl5"></div>
- <div class="road-line rl6"></div>
+<div class="road-line r1"></div>
+<div class="road-line r2"></div>
+<div class="road-line r3"></div>
+<div class="road-line r4"></div>
+<div class="road-line r5"></div>
+<div class="road-line r6"></div>
+
 </div>
 
 <!-- TREES -->
 
-<div class="tree" style="left:1%;top:10%">
- <div class="leaf1"></div>
- <div class="leaf2"></div>
- <div class="leaf3"></div>
- <div class="trunk"></div>
+<div class="tree" style="left:1%;top:12%">
+<div class="leaf l1"></div>
+<div class="leaf l2"></div>
+<div class="leaf l3"></div>
+<div class="trunk"></div>
 </div>
 
-<div class="tree" style="left:9%;top:48%">
- <div class="leaf1"></div>
- <div class="leaf2"></div>
- <div class="leaf3"></div>
- <div class="trunk"></div>
+<div class="tree small" style="left:7%;top:52%">
+<div class="leaf l1"></div>
+<div class="leaf l2"></div>
+<div class="leaf l3"></div>
+<div class="trunk"></div>
 </div>
 
-<div class="tree" style="left:1%;top:78%">
- <div class="leaf1"></div>
- <div class="leaf2"></div>
- <div class="leaf3"></div>
- <div class="trunk"></div>
+<div class="tree" style="right:1%;top:14%">
+<div class="leaf l1"></div>
+<div class="leaf l2"></div>
+<div class="leaf l3"></div>
+<div class="trunk"></div>
 </div>
 
-<div class="tree" style="right:1%;top:9%">
- <div class="leaf1"></div>
- <div class="leaf2"></div>
- <div class="leaf3"></div>
- <div class="trunk"></div>
-</div>
-
-<div class="tree" style="right:9%;top:52%">
- <div class="leaf1"></div>
- <div class="leaf2"></div>
- <div class="leaf3"></div>
- <div class="trunk"></div>
-</div>
-
-<div class="tree" style="right:1%;top:80%">
- <div class="leaf1"></div>
- <div class="leaf2"></div>
- <div class="leaf3"></div>
- <div class="trunk"></div>
+<div class="tree small" style="right:7%;top:55%">
+<div class="leaf l1"></div>
+<div class="leaf l2"></div>
+<div class="leaf l3"></div>
+<div class="trunk"></div>
 </div>
 
 <!-- HOUSES -->
 
-<div class="house" style="left:2%;top:25%">
- <div class="roof"></div>
- <div class="body"></div>
- <div class="door"></div>
- <div class="window"></div>
+<div class="house" style="left:1%;top:29%">
+<div class="roof"></div>
+<div class="house-body"></div>
+<div class="door"></div>
+<div class="window"></div>
 </div>
 
-<div class="house" style="left:3%;top:65%">
- <div class="roof"></div>
- <div class="body"></div>
- <div class="door"></div>
- <div class="window"></div>
-</div>
-
-<div class="house" style="right:2%;top:28%">
- <div class="roof"></div>
- <div class="body"></div>
- <div class="door"></div>
- <div class="window"></div>
-</div>
-
-<div class="house" style="right:3%;top:68%">
- <div class="roof"></div>
- <div class="body"></div>
- <div class="door"></div>
- <div class="window"></div>
-</div>
-
-<!-- FIELDS -->
-
-<div class="field" style="left:1%;top:43%"></div>
-<div class="field" style="right:1%;top:19%"></div>
-
-<!-- TRAFFIC LIGHT -->
-
-<div class="traffic-light">
- <div class="light red-on"></div>
- <div class="light"></div>
- <div class="light"></div>
+<div class="house" style="right:1%;top:32%">
+<div class="roof"></div>
+<div class="house-body"></div>
+<div class="door"></div>
+<div class="window"></div>
 </div>
 
 <!-- TRAFFIC -->
 
-<div class="traffic t-red" id="t1" style="left:43%;top:-160px"></div>
-<div class="traffic t-blue" id="t2" style="left:55%;top:-480px"></div>
-<div class="traffic t-yellow" id="t3" style="left:47%;top:-800px"></div>
-<div class="traffic t-white" id="t4" style="left:58%;top:-1120px"></div>
-<div class="traffic t-green" id="t5" style="left:42%;top:-1440px"></div>
+<div class="traffic red" id="t1"
+style="left:43%;top:-150px"></div>
+
+<div class="traffic blue" id="t2"
+style="left:54%;top:-450px"></div>
+
+<div class="traffic yellow" id="t3"
+style="left:47%;top:-750px"></div>
+
+<div class="traffic white" id="t4"
+style="left:57%;top:-1050px"></div>
+
+<div class="traffic green" id="t5"
+style="left:42%;top:-1350px"></div>
 
 <!-- COINS -->
 
-<div class="coin" id="c1" style="left:44%;top:-280px"></div>
-<div class="coin" id="c2" style="left:53%;top:-580px"></div>
-<div class="coin" id="c3" style="left:47%;top:-880px"></div>
-<div class="coin" id="c4" style="left:56%;top:-1180px"></div>
-<div class="coin" id="c5" style="left:43%;top:-1480px"></div>
+<div class="coin" id="c1"
+style="left:45%;top:-270px"></div>
+
+<div class="coin" id="c2"
+style="left:53%;top:-550px"></div>
+
+<div class="coin" id="c3"
+style="left:48%;top:-850px"></div>
+
+<div class="coin" id="c4"
+style="left:56%;top:-1150px"></div>
 
 <!-- PLAYER -->
 
 <div id="player">
- <div class="window"></div>
- <div class="hood"></div>
+<div class="car-window"></div>
+<div class="car-light"></div>
 </div>
 
 <!-- HUD -->
 
 <div id="hud">
 
- <div class="hud-box">
- SCORE: <span id="score">0</span>
- </div>
+<div class="hud">
+SCORE <span id="score">0</span>
+</div>
 
- <div class="hud-box">
- COINS: <span id="coins">0</span>
- </div>
+<div class="hud">
+COINS <span id="coins">0</span>
+</div>
 
- <div class="hud-box">
- LIVES: <span id="lives">3</span>
- </div>
+<div class="hud">
+LIVES <span id="lives">3</span>
+</div>
 
 </div>
 
-<div id="game-title">
- VILLAGE RACER
+<div id="title">
+VILLAGE RACER
 </div>
 
 <button id="pause">II</button>
 
 <div id="speedometer">
- <div id="speed">60</div>
- <small>KM/H</small>
+<div id="speed">60</div>
+<small>KM/H</small>
 </div>
 
 <!-- CONTROLS -->
 
 <div id="controls">
 
- <button class="control" id="left">
- &lt;
- </button>
+<button class="control" id="left">
+&lt;
+</button>
 
- <button class="control" id="right">
- &gt;
- </button>
+<button class="control" id="right">
+&gt;
+</button>
 
 </div>
 
-<button id="horn">HORN</button>
-<button id="nitro">NITRO</button>
+<button id="horn">
+HORN
+</button>
+
+<button id="nitro">
+NITRO
+</button>
 
 <!-- START -->
 
 <div class="screen" id="startScreen">
 
- <div class="panel">
+<div class="panel">
 
-  <h1>VILLAGE RACER</h1>
+<h1>VILLAGE RACER</h1>
 
-  <p>
-   Drive through the village,
-   avoid traffic and collect coins.
-  </p>
+<p>
+Drive through the village,
+avoid traffic and collect coins.
+</p>
 
-  <p>
-   Use the large left and right buttons.
-  </p>
+<button class="start" id="start">
+START RACE
+</button>
 
-  <button class="start-btn" id="start">
-   START RACE
-  </button>
-
- </div>
+</div>
 
 </div>
 
@@ -727,21 +840,21 @@ html,body{
 
 <div class="screen" id="gameover">
 
- <div class="panel">
+<div class="panel">
 
-  <h1>GAME OVER</h1>
+<h1>GAME OVER</h1>
 
-  <p>
-   SCORE:
-   <span id="finalScore">0</span>
-  </p>
+<p>
+SCORE:
+<span id="finalScore">0</span>
+</p>
 
-  <button class="start-btn"
-   onclick="location.reload()">
-   PLAY AGAIN
-  </button>
+<button class="start"
+onclick="location.reload()">
+PLAY AGAIN
+</button>
 
- </div>
+</div>
 
 </div>
 
@@ -749,21 +862,21 @@ html,body{
 
 <div class="screen" id="win">
 
- <div class="panel">
+<div class="panel">
 
-  <h1>YOU WIN</h1>
+<h1>YOU WIN</h1>
 
-  <p>
-   SCORE:
-   <span id="winScore">0</span>
-  </p>
+<p>
+SCORE:
+<span id="winScore">0</span>
+</p>
 
-  <button class="start-btn"
-   onclick="location.reload()">
-   PLAY AGAIN
-  </button>
+<button class="start"
+onclick="location.reload()">
+PLAY AGAIN
+</button>
 
- </div>
+</div>
 
 </div>
 
@@ -771,15 +884,34 @@ html,body{
 
 <div class="screen" id="paused">
 
- <div class="panel">
+<div class="panel">
 
-  <h1>PAUSED</h1>
+<h1>PAUSED</h1>
 
-  <button class="start-btn" id="resume">
-   RESUME
-  </button>
+<button class="start" id="resume">
+RESUME
+</button>
 
- </div>
+</div>
+
+</div>
+
+</div>
+
+<!-- ROTATE -->
+
+<div id="rotate">
+
+<div class="rotate-box">
+
+<div class="rotate-icon">↻</div>
+
+<h1>ROTATE PHONE</h1>
+
+<p>
+Please turn your phone sideways
+to play Village Racer.
+</p>
 
 </div>
 
@@ -804,157 +936,202 @@ const player=
 document.getElementById("player");
 
 const traffic=[
- document.getElementById("t1"),
- document.getElementById("t2"),
- document.getElementById("t3"),
- document.getElementById("t4"),
- document.getElementById("t5")
+document.getElementById("t1"),
+document.getElementById("t2"),
+document.getElementById("t3"),
+document.getElementById("t4"),
+document.getElementById("t5")
 ];
 
 const coinList=[
- document.getElementById("c1"),
- document.getElementById("c2"),
- document.getElementById("c3"),
- document.getElementById("c4"),
- document.getElementById("c5")
+document.getElementById("c1"),
+document.getElementById("c2"),
+document.getElementById("c3"),
+document.getElementById("c4")
 ];
 
 let trafficY=[
- -160,-480,-800,-1120,-1440
+-150,-450,-750,-1050,-1350
 ];
 
 let coinY=[
- -280,-580,-880,-1180,-1480
+-270,-550,-850,-1150
 ];
 
 /* START */
 
-document.getElementById("start").onclick=function(){
+document.getElementById("start")
+.addEventListener("click",function(){
 
- document.getElementById("startScreen")
- .style.display="none";
+document.getElementById("startScreen")
+.style.display="none";
 
- running=true;
+running=true;
 
- requestAnimationFrame(gameLoop);
+requestAnimationFrame(gameLoop);
 
-};
+});
 
-/* BUTTONS */
+/* CONTROLS */
 
-function setupControl(id,type){
+function controlButton(id,type){
 
- const b=document.getElementById(id);
+const button=
+document.getElementById(id);
 
- b.addEventListener(
-  "touchstart",
-  function(e){
+button.addEventListener(
+"touchstart",
+function(e){
 
-   e.preventDefault();
+e.preventDefault();
 
-   if(type==="left") left=true;
-   if(type==="right") right=true;
+if(type==="left")
+left=true;
 
-  },
-  {passive:false}
- );
+if(type==="right")
+right=true;
 
- b.addEventListener(
-  "touchend",
-  function(e){
+},
+{passive:false}
+);
 
-   e.preventDefault();
+button.addEventListener(
+"touchend",
+function(e){
 
-   if(type==="left") left=false;
-   if(type==="right") right=false;
+e.preventDefault();
 
-  },
-  {passive:false}
- );
+if(type==="left")
+left=false;
 
- b.addEventListener("mousedown",function(){
+if(type==="right")
+right=false;
 
-  if(type==="left") left=true;
-  if(type==="right") right=true;
+},
+{passive:false}
+);
 
- });
+button.addEventListener(
+"mousedown",
+function(){
 
- b.addEventListener("mouseup",function(){
+if(type==="left")
+left=true;
 
-  if(type==="left") left=false;
-  if(type==="right") right=false;
+if(type==="right")
+right=true;
 
- });
+}
+);
 
- b.addEventListener("mouseleave",function(){
+button.addEventListener(
+"mouseup",
+function(){
 
-  if(type==="left") left=false;
-  if(type==="right") right=false;
+if(type==="left")
+left=false;
 
- });
+if(type==="right")
+right=false;
+
+}
+);
+
+button.addEventListener(
+"mouseleave",
+function(){
+
+if(type==="left")
+left=false;
+
+if(type==="right")
+right=false;
+
+}
+);
 
 }
 
-setupControl("left","left");
-setupControl("right","right");
+controlButton("left","left");
+controlButton("right","right");
 
 /* KEYBOARD */
 
-document.addEventListener("keydown",function(e){
+document.addEventListener(
+"keydown",
+function(e){
 
- if(e.key==="ArrowLeft") left=true;
- if(e.key==="ArrowRight") right=true;
- if(e.code==="Space") nitro=true;
+if(e.key==="ArrowLeft")
+left=true;
 
-});
+if(e.key==="ArrowRight")
+right=true;
 
-document.addEventListener("keyup",function(e){
+if(e.code==="Space")
+nitro=true;
 
- if(e.key==="ArrowLeft") left=false;
- if(e.key==="ArrowRight") right=false;
- if(e.code==="Space") nitro=false;
+}
+);
 
-});
+document.addEventListener(
+"keyup",
+function(e){
+
+if(e.key==="ArrowLeft")
+left=false;
+
+if(e.key==="ArrowRight")
+right=false;
+
+if(e.code==="Space")
+nitro=false;
+
+}
+);
 
 /* NITRO */
 
-const nitroBtn=
+const nitroButton=
 document.getElementById("nitro");
 
-nitroBtn.addEventListener(
- "touchstart",
- function(e){
+nitroButton.addEventListener(
+"touchstart",
+function(e){
 
-  e.preventDefault();
-  nitro=true;
+e.preventDefault();
+nitro=true;
 
- },
- {passive:false}
+},
+{passive:false}
 );
 
-nitroBtn.addEventListener(
- "touchend",
- function(e){
+nitroButton.addEventListener(
+"touchend",
+function(e){
 
-  e.preventDefault();
-  nitro=false;
+e.preventDefault();
+nitro=false;
 
- },
- {passive:false}
+},
+{passive:false}
 );
 
-nitroBtn.addEventListener(
- "mousedown",
- function(){
-  nitro=true;
- }
+nitroButton.addEventListener(
+"mousedown",
+function(){
+
+nitro=true;
+
+}
 );
 
-nitroBtn.addEventListener(
- "mouseup",
- function(){
-  nitro=false;
- }
+nitroButton.addEventListener(
+"mouseup",
+function(){
+
+nitro=false;
+
+}
 );
 
 /* PAUSE */
@@ -962,24 +1139,25 @@ nitroBtn.addEventListener(
 document.getElementById("pause")
 .onclick=function(){
 
- if(!running)return;
+if(!running)
+return;
 
- paused=true;
+paused=true;
 
- document.getElementById("paused")
- .style.display="flex";
+document.getElementById("paused")
+.style.display="flex";
 
 };
 
 document.getElementById("resume")
 .onclick=function(){
 
- paused=false;
+paused=false;
 
- document.getElementById("paused")
- .style.display="none";
+document.getElementById("paused")
+.style.display="none";
 
- requestAnimationFrame(gameLoop);
+requestAnimationFrame(gameLoop);
 
 };
 
@@ -988,28 +1166,31 @@ document.getElementById("resume")
 document.getElementById("horn")
 .onclick=function(){
 
- try{
+try{
 
-  const AC=
-   window.AudioContext ||
-   window.webkitAudioContext;
+const AC=
+window.AudioContext ||
+window.webkitAudioContext;
 
-  const audio=new AC();
+const audio=new AC();
 
-  const osc=
-   audio.createOscillator();
+const osc=
+audio.createOscillator();
 
-  osc.frequency.value=430;
+osc.frequency.value=440;
 
-  osc.connect(audio.destination);
+osc.connect(audio.destination);
 
-  osc.start();
+osc.start();
 
-  setTimeout(function(){
-   osc.stop();
-  },180);
+setTimeout(
+function(){
+osc.stop();
+},
+160
+);
 
- }catch(e){}
+}catch(e){}
 
 };
 
@@ -1017,14 +1198,20 @@ document.getElementById("horn")
 
 function movePlayer(){
 
- if(left) playerX-=0.85;
- if(right) playerX+=0.85;
+if(left)
+playerX-=0.85;
 
- if(playerX<40)playerX=40;
- if(playerX>60)playerX=60;
+if(right)
+playerX+=0.85;
 
- player.style.left=
-  playerX+"%";
+if(playerX<41)
+playerX=41;
+
+if(playerX>59)
+playerX=59;
+
+player.style.left=
+playerX+"%";
 
 }
 
@@ -1032,45 +1219,45 @@ function movePlayer(){
 
 function moveTraffic(){
 
- const speed=
-  nitro?9:5;
+const speed=
+nitro ? 8.5 : 4.8;
 
- for(
-  let i=0;
-  i<traffic.length;
-  i++
- ){
+for(
+let i=0;
+i<traffic.length;
+i++
+){
 
-  trafficY[i]+=speed;
+trafficY[i]+=speed;
 
-  if(
-   trafficY[i]>
-   window.innerHeight+150
-  ){
+if(
+trafficY[i]>
+window.innerHeight+120
+){
 
-   trafficY[i]=
-    -300-
-    Math.random()*650;
+trafficY[i]=
+-250-
+Math.random()*650;
 
-   const lanes=[
-    42,46,50,54,58
-   ];
+const lanes=[
+43,46,50,54,57
+];
 
-   traffic[i].style.left=
-    lanes[
-     Math.floor(
-      Math.random()*lanes.length
-     )
-    ]+"%";
+traffic[i].style.left=
+lanes[
+Math.floor(
+Math.random()*lanes.length
+)
+]+"%";
 
-   score+=10;
+score+=10;
 
-  }
+}
 
-  traffic[i].style.top=
-   trafficY[i]+"px";
+traffic[i].style.top=
+trafficY[i]+"px";
 
- }
+}
 
 }
 
@@ -1078,43 +1265,43 @@ function moveTraffic(){
 
 function moveCoins(){
 
- const speed=
-  nitro?9:5;
+const speed=
+nitro ? 8.5 : 4.8;
 
- for(
-  let i=0;
-  i<coinList.length;
-  i++
- ){
+for(
+let i=0;
+i<coinList.length;
+i++
+){
 
-  coinY[i]+=speed;
+coinY[i]+=speed;
 
-  if(
-   coinY[i]>
-   window.innerHeight+100
-  ){
+if(
+coinY[i]>
+window.innerHeight+80
+){
 
-   coinY[i]=
-    -350-
-    Math.random()*650;
+coinY[i]=
+-250-
+Math.random()*700;
 
-   const lanes=[
-    43,47,51,55,58
-   ];
+const lanes=[
+44,48,52,56
+];
 
-   coinList[i].style.left=
-    lanes[
-     Math.floor(
-      Math.random()*lanes.length
-     )
-    ]+"%";
+coinList[i].style.left=
+lanes[
+Math.floor(
+Math.random()*lanes.length
+)
+]+"%";
 
-  }
+}
 
-  coinList[i].style.top=
-   coinY[i]+"px";
+coinList[i].style.top=
+coinY[i]+"px";
 
- }
+}
 
 }
 
@@ -1122,49 +1309,56 @@ function moveCoins(){
 
 function collision(){
 
- const p=
-  player.getBoundingClientRect();
+const p=
+player.getBoundingClientRect();
 
- for(
-  let i=0;
-  i<traffic.length;
-  i++
- ){
+for(
+let i=0;
+i<traffic.length;
+i++
+){
 
-  const t=
-   traffic[i].getBoundingClientRect();
+const t=
+traffic[i].getBoundingClientRect();
 
-  if(
-   p.left<t.right &&
-   p.right>t.left &&
-   p.top<t.bottom &&
-   p.bottom>t.top
-  ){
+if(
+p.left<t.right &&
+p.right>t.left &&
+p.top<t.bottom &&
+p.bottom>t.top
+){
 
-   trafficY[i]=-700;
+trafficY[i]=-650;
 
-   lives--;
+lives--;
 
-   document.getElementById("lives")
-   .textContent=lives;
+document.getElementById("lives")
+.textContent=lives;
 
-   player.style.transform=
-    "translateX(-50%) rotate(8deg)";
+if(
+navigator.vibrate
+)
+navigator.vibrate(120);
 
-   setTimeout(function(){
+player.style.transform=
+"translateX(-50%) rotate(8deg)";
 
-    player.style.transform=
-     "translateX(-50%)";
+setTimeout(
+function(){
 
-   },180);
+player.style.transform=
+"translateX(-50%)";
 
-   if(lives<=0){
-    gameOver();
-   }
+},
+180
+);
 
-  }
+if(lives<=0)
+gameOver();
 
- }
+}
+
+}
 
 }
 
@@ -1172,36 +1366,42 @@ function collision(){
 
 function collectCoins(){
 
- const p=
-  player.getBoundingClientRect();
+const p=
+player.getBoundingClientRect();
 
- for(
-  let i=0;
-  i<coinList.length;
-  i++
- ){
+for(
+let i=0;
+i<coinList.length;
+i++
+){
 
-  const c=
-   coinList[i].getBoundingClientRect();
+const c=
+coinList[i].getBoundingClientRect();
 
-  if(
-   p.left<c.right &&
-   p.right>c.left &&
-   p.top<c.bottom &&
-   p.bottom>c.top
-  ){
+if(
+p.left<c.right &&
+p.right>c.left &&
+p.top<c.bottom &&
+p.bottom>c.top
+){
 
-   coinY[i]=-700;
+coinY[i]=-650;
 
-   coins++;
-   score+=50;
+coins++;
 
-   document.getElementById("coins")
-   .textContent=coins;
+score+=50;
 
-  }
+document.getElementById("coins")
+.textContent=coins;
 
- }
+if(
+navigator.vibrate
+)
+navigator.vibrate(50);
+
+}
+
+}
 
 }
 
@@ -1209,17 +1409,18 @@ function collectCoins(){
 
 function updateScore(){
 
- score+=
-  nitro?0.15:0.08;
+score+=
+nitro ? .12 : .06;
 
- document.getElementById("score")
- .textContent=Math.floor(score);
+document.getElementById("score")
+.textContent=Math.floor(score);
 
- document.getElementById("speed")
- .textContent=nitro?"140":"60";
+document.getElementById("speed")
+.textContent=
+nitro ? "140" : "60";
 
- if(score>=1000)
-  winGame();
+if(score>=1000)
+winGame();
 
 }
 
@@ -1227,13 +1428,13 @@ function updateScore(){
 
 function gameOver(){
 
- running=false;
+running=false;
 
- document.getElementById("finalScore")
- .textContent=Math.floor(score);
+document.getElementById("finalScore")
+.textContent=Math.floor(score);
 
- document.getElementById("gameover")
- .style.display="flex";
+document.getElementById("gameover")
+.style.display="flex";
 
 }
 
@@ -1241,43 +1442,53 @@ function gameOver(){
 
 function winGame(){
 
- running=false;
+running=false;
 
- document.getElementById("winScore")
- .textContent=Math.floor(score);
+document.getElementById("winScore")
+.textContent=Math.floor(score);
 
- document.getElementById("win")
- .style.display="flex";
+document.getElementById("win")
+.style.display="flex";
 
 }
 
-/* LOOP */
+/* GAME LOOP */
 
 function gameLoop(){
 
- if(!running || paused)
-  return;
+if(!running || paused)
+return;
 
- movePlayer();
- moveTraffic();
- moveCoins();
- collision();
- collectCoins();
- updateScore();
+movePlayer();
+moveTraffic();
+moveCoins();
+collision();
+collectCoins();
+updateScore();
 
- requestAnimationFrame(gameLoop);
+requestAnimationFrame(gameLoop);
 
 }
 
-</script>
+/* SERVICE WORKER */
 
-<script>
-if("serviceWorker" in navigator){
- window.addEventListener("load",function(){
-  navigator.serviceWorker.register("service-worker.js")
-  .catch(function(){});
- });
+if(
+"serviceWorker" in navigator
+){
+
+window.addEventListener(
+"load",
+function(){
+
+navigator.serviceWorker
+.register("service-worker.js")
+.catch(function(){});
+
 }
+);
+
+}
+
 </script>
 
 </body>
